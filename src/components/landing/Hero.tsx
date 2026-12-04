@@ -1,8 +1,10 @@
 import { Star, ArrowRight, MessageCircle } from "lucide-react";
 import heroImg from "@/assets/hero-interior.jpg";
-import { RATING, REVIEWS, WHATSAPP_URL } from "@/lib/contact";
+import { WHATSAPP_URL } from "@/lib/contact";
+import { formatRating, useGoogleReviews } from "@/lib/googleReviews";
 
 export default function Hero() {
+  const { data: google } = useGoogleReviews();
   return (
     <section id="top" className="relative pt-16">
       <div className="container-edge pt-16 md:pt-24 pb-16 md:pb-24 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
@@ -38,17 +40,19 @@ export default function Hero() {
             </a>
           </div>
 
-          <div className="mt-10 flex items-center gap-4 pt-8 border-t border-hairline">
-            <div className="flex items-center">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              ))}
+          {google?.rating != null && google.total ? (
+            <div className="mt-10 flex items-center gap-4 pt-8 border-t border-hairline">
+              <div className="flex items-center">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <div className="text-sm">
+                <span className="font-semibold">{formatRating(google.rating)}/5</span>
+                <span className="text-muted-foreground"> · {google.total} reseñas en Google</span>
+              </div>
             </div>
-            <div className="text-sm">
-              <span className="font-semibold">{RATING.toString().replace(".", ",")}/5</span>
-              <span className="text-muted-foreground"> · {REVIEWS} reseñas verificadas en Google</span>
-            </div>
-          </div>
+          ) : null}
         </div>
 
         <div className="lg:col-span-6 relative fade-up">

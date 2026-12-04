@@ -6,5 +6,3 @@ export const WEBSITE = "www.ircservice.es";
 export const COMPANY = "IRC Service";
 export const ADDRESS = "C/ Invierno 2, Nave 25 · Pol. Ind. Las Monjas";
 export const ADDRESS_CITY = "28850 Torrejón de Ardoz, Madrid";
-export const RATING = 4.9;
-export const REVIEWS = 99;

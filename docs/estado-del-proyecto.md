@@ -82,6 +82,25 @@ registros de la web, nunca `MX` ni el SPF, o se quedarán sin correo.
 Las cabeceras de seguridad están en `vercel.json`. Las de `netlify.toml` no se
 aplican: la web no está en Netlify.
 
+## Las reseñas de Google
+
+La nota, el número de reseñas y las reseñas que se ven en la web salen **en
+directo de la ficha de Google**, a través de la función `api/reviews.js`
+(Vercel). La respuesta se guarda 24 h en la caché de Vercel: Google se
+consulta unas pocas veces al día, no una vez por visita.
+
+- Necesita la variable `GOOGLE_PLACES_API_KEY` en Vercel (secreta, sin prefijo
+  `VITE_`), de un proyecto de Google Cloud con **Places API (New)** activada.
+  Opcional: `GOOGLE_PLACE_ID` para cambiar de ficha sin tocar código.
+- Google da como máximo **5 reseñas** y elige él cuáles. La web enseña las de
+  4 y 5 estrellas que tengan texto. La nota y el total siempre están al día.
+- Si falta la clave o Google no responde, la web no enseña ninguna cifra ni
+  reseña: solo un enlace a la ficha. **Nunca** se ponen reseñas ni notas
+  escritas a mano (hasta el 4-12-2026 había seis inventadas y un "4,9/5 con 99
+  reseñas" fijo, quitados por la ley de consumo).
+- `netlify/functions/reviews.js` se borró: la web no está en Netlify y nunca
+  llegó a ejecutarse.
+
 ## El formulario de contacto y Supabase
 
 El formulario inserta en la tabla `leads` de **Supabase**
