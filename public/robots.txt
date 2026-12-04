@@ -1,4 +1,4 @@
-# robots.txt — IRC Service · reformasentorrejon.com
+# robots.txt — IRC Service · ircservice.es
 
 # --- Buscadores tradicionales ---
 User-agent: Googlebot
@@ -56,4 +56,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://reformasentorrejon.com/sitemap.xml
+Sitemap: https://ircservice.es/sitemap.xml

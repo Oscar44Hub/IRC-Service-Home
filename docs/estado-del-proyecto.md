@@ -5,7 +5,7 @@
 > Si cambias algo importante de lo que aquí se cuenta, actualízalo en el mismo
 > commit.
 >
-> Última revisión: 19 de septiembre de 2026.
+> Última revisión: 4 de diciembre de 2026.
 
 ## Qué es
 
@@ -21,7 +21,8 @@ móviles prefabricadas), otro repo y otra web. Son proyectos separados.
 
 | | |
 |---|---|
-| URL pública | https://irc-service-home.vercel.app |
+| Dominio principal | https://ircservice.es (en Nominalia; conexión con Vercel en curso) |
+| URL de Vercel | https://irc-service-home.vercel.app |
 | Proyecto en Vercel | `irc-service-home` |
 | Repositorio | `Oscar44Hub/IRC-Service-Home` |
 | Rama de producción | `main` |
@@ -48,20 +49,28 @@ commits en una rama durante más de dos semanas mientras en local se tocaba
 `main`. Nadie lo supo hasta que se revisó a mano. Si trabajas desde varios
 sitios, fusiona el mismo día y no dejes ramas vivas.
 
-## El dominio, pendiente
+## El dominio
 
-`reformasentorrejon.com` **todavía apunta al WordPress antiguo** del cliente,
-no a esta web.
+Desde el 4-12-2026 el dominio principal es **`ircservice.es`**, registrado en
+**Nominalia** y bajo nuestro control. Los `canonical`, el `sitemap.xml`, el
+`robots.txt`, el Open Graph, los datos estructurados y el pie de página ya
+apuntan a él.
 
-Aun así, los `canonical`, el `sitemap.xml`, el Open Graph y los datos
-estructurados de esta web **ya apuntan a ese dominio**, preparados para el día
-del cambio. Mientras no se haga la mudanza:
+Para que sirva esta web:
 
-- El `canonical` señala a un sitio distinto del que se está sirviendo.
-- La imagen de Open Graph (`reformasentorrejon.com/og-image.jpg`) da 404, así
-  que al compartir el enlace no sale la tarjeta.
+1. Vercel → proyecto `irc-service-home` → Settings → Domains: añadir
+   `ircservice.es` (principal) y `www.ircservice.es` (redirige al principal).
+2. Nominalia → DNS de `ircservice.es`: poner exactamente los registros que
+   indique Vercel en esa pantalla (normalmente un `A` para `@` y un `CNAME`
+   para `www`). **No tocar los registros `MX` ni `TXT`** si hay correo.
 
-Es deliberado, no un descuido. Se arregla solo cuando se mueva el dominio.
+`reformasentorrejon.com` **sigue con el WordPress antiguo** y su correo
+(`info@reformasentorrejon.com`, el que enseña la web) vive en ese mismo
+hosting. El plan es redirigirlo a `ircservice.es`; al hacerlo, tocar solo los
+registros de la web, nunca `MX` ni el SPF, o se quedarán sin correo.
+
+Las cabeceras de seguridad están en `vercel.json`. Las de `netlify.toml` no se
+aplican: la web no está en Netlify.
 
 ## El formulario de contacto y Supabase
 
