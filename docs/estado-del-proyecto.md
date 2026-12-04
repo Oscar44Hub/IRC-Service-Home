@@ -223,8 +223,26 @@ simplemente no se muestra.
    include:_spf.controldeservidor.com -all`, un rechazo duro, y su correo de
    empresa vive en ese mismo hosting. Tocarlo puede dejarles sin correo.
 2. **Datos del Registro Mercantil** en `src/lib/legal.ts`.
-3. **Mudanza del dominio** `reformasentorrejon.com`, cuando lo decida el
-   cliente.
+3. **reformasentorrejon.com**: traslado a Nominalia pedido (dic. 2026), sin
+   respuesta de Dominio Absoluto. Falta el código de autorización (EPP). Al
+   trasladarlo, copiar antes su zona DNS para no cortar su correo. Después,
+   redirigir sus dos dominios en Vercel a `www.ircservice.es`.
+4. **ircservice.es en la web (pendiente de Dominio Absoluto).** Pedirles que
+   añadan en la zona DNS (Gandi) `A @ 216.198.79.1` y
+   `CNAME www ba20e73b0c927fb0.vercel-dns-017.com`, sin tocar el correo.
+   Cuando estén, refrescar en Vercel → Domains.
+5. **Reseñas de Google (pendiente de consultar con el cliente).** El código
+   está publicado; falta crear la clave de Places API (New) en Google Cloud,
+   con facturación y alerta de presupuesto, y añadir `GOOGLE_PLACES_API_KEY`
+   en Vercel. Verificar el Place ID `ChIJ-wu9DTBgNw0RzLNzb_-yD-g`. Ver la
+   sección «Las reseñas de Google».
+6. **Mudanza del correo @ircservice.es a Nominalia** (opcional). Delicada: es
+   el correo de trabajo. Preparar antes las cuentas, contraseñas e IMAP/POP;
+   no dar de baja Dominio Absoluto hasta semanas después. Mejor en festivo
+   preparado (Navidad), no con prisas.
+7. **Avisos de `npm audit`** (5 altos, 2 moderados, ya existían). La mayoría
+   son de herramientas de compilación. `npm audit fix` sube TypeScript a la
+   v6 y rompe el build: hacerlo con calma.
 
 ## Cosas que conviene no repetir
 
