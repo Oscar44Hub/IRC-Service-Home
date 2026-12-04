@@ -1,4 +1,4 @@
-# robots.txt — IRC Service · ircservice.es
+# robots.txt — IRC Service · www.ircservice.es
 
 # --- Buscadores tradicionales ---
 User-agent: Googlebot
@@ -56,4 +56,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://ircservice.es/sitemap.xml
+Sitemap: https://www.ircservice.es/sitemap.xml

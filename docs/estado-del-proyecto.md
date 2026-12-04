@@ -21,7 +21,7 @@ móviles prefabricadas), otro repo y otra web. Son proyectos separados.
 
 | | |
 |---|---|
-| Dominio principal | https://ircservice.es (en Nominalia; conexión con Vercel en curso) |
+| Dominio principal | https://www.ircservice.es (en Nominalia; `ircservice.es` redirige a `www`) |
 | URL de Vercel | https://irc-service-home.vercel.app |
 | Proyecto en Vercel | `irc-service-home` |
 | Repositorio | `Oscar44Hub/IRC-Service-Home` |
@@ -51,15 +51,17 @@ sitios, fusiona el mismo día y no dejes ramas vivas.
 
 ## El dominio
 
-Desde el 4-12-2026 el dominio principal es **`ircservice.es`**, registrado en
-**Nominalia** y bajo nuestro control. Los `canonical`, el `sitemap.xml`, el
-`robots.txt`, el Open Graph, los datos estructurados y el pie de página ya
-apuntan a él.
+Desde el 4-12-2026 el dominio principal es **`www.ircservice.es`**
+(registrado en **Nominalia**, bajo nuestro control); `ircservice.es` redirige a
+él con un 308, como lo dejó Vercel por defecto. Los `canonical`, el
+`sitemap.xml`, el `robots.txt`, el Open Graph, los datos estructurados y el pie
+de página apuntan a `https://www.ircservice.es`. Si algún día se invierte en
+Vercel, hay que cambiar también esas URLs.
 
 Para que sirva esta web:
 
-1. Vercel → proyecto `irc-service-home` → Settings → Domains: añadir
-   `ircservice.es` (principal) y `www.ircservice.es` (redirige al principal).
+1. Vercel → proyecto `irc-service-home` → Domains: `www.ircservice.es` en
+   Producción y `ircservice.es` redirigiendo a `www` (hecho el 4-12-2026).
 2. Nominalia → DNS de `ircservice.es`: poner exactamente los registros que
    indique Vercel en esa pantalla (normalmente un `A` para `@` y un `CNAME`
    para `www`). **No tocar los registros `MX` ni `TXT`** si hay correo.
