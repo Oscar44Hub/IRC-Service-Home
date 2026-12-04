@@ -18,8 +18,8 @@
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const AVISO_TOKEN = Deno.env.get("AVISO_TOKEN");
-const DESTINO = Deno.env.get("AVISO_DESTINO") ?? "info@reformasentorrejon.com";
-const REMITENTE = Deno.env.get("AVISO_REMITENTE") ?? "Web IRC Service <web@envios.reformasentorrejon.com>";
+const DESTINO = Deno.env.get("AVISO_DESTINO") ?? "info@ircservice.es";
+const REMITENTE = Deno.env.get("AVISO_REMITENTE") ?? "Web IRC Service <web@envios.ircservice.es>";
 
 type Lead = {
   id?: string;

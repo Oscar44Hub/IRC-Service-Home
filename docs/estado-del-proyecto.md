@@ -66,9 +66,17 @@ Para que sirva esta web:
    indique Vercel en esa pantalla (normalmente un `A` para `@` y un `CNAME`
    para `www`). **No tocar los registros `MX` ni `TXT`** si hay correo.
 
-`reformasentorrejon.com` **sigue con el WordPress antiguo** y su correo
-(`info@reformasentorrejon.com`, el que enseña la web) vive en ese mismo
-hosting. El plan es redirigirlo a `ircservice.es`; al hacerlo, tocar solo los
+El correo corporativo es **@ircservice.es** y lo gestiona **Dominio
+Absoluto** (MX `mx.ircservice.es` → `217.116.0.227`, SPF
+`v=spf1 redirect=spf.dominioabsoluto.net`). Sus DNS están en **Gandi**, en una
+cuenta de Dominio Absoluto: la de Nominalia tiene los DNS deshabilitados y la
+cuenta de Gandi de IRC no ve el dominio. El email que enseña la web es
+`info@ircservice.es` (lo lee Carlos Ortiz, el dueño).
+
+`reformasentorrejon.com` es una web secundaria. **Sigue con el WordPress
+antiguo**, lo gestiona también Dominio Absoluto y su correo
+(`info@reformasentorrejon.com`) vive en ese mismo hosting. Se ha pedido su
+traslado a Nominalia (diciembre 2026). El plan es redirigirlo a `ircservice.es`; al hacerlo, tocar solo los
 registros de la web, nunca `MX` ni el SPF, o se quedarán sin correo.
 
 Las cabeceras de seguridad están en `vercel.json`. Las de `netlify.toml` no se
