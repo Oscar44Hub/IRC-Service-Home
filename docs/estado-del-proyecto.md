@@ -122,7 +122,7 @@ TURNSTILE_SECRET_KEY      SECRETA: clave secreta del widget de Turnstile
 SUPABASE_SECRET_KEY       SECRETA: sb_secret_... (o la service_role antigua)
 RESEND_API_KEY            SECRETA: aviso por email (opcional: sin ella no avisa)
 AVISO_DESTINO             opcional, por defecto info@ircservice.es
-AVISO_REMITENTE           opcional, por defecto onboarding@resend.dev
+AVISO_REMITENTE           Web IRC Service <avisos@tjsocialmedia.es>
 VITE_SUPABASE_URL         https://djkohoaszrhbzvdgxpta.supabase.co
 ```
 
@@ -196,17 +196,15 @@ simplemente no se muestra.
 
 ## Resumen de lo pendiente
 
-1. **Aviso por email de cada lead.** Lo envía `api/_aviso.js` (Resend),
-   llamado desde `api/lead.js` justo después de guardar la solicitud; si
-   falla, la solicitud se guarda igual. Falta crear la cuenta de **Resend** y
-   poner `RESEND_API_KEY` en Vercel. Sin dominio verificado en Resend, el
-   remitente de pruebas (`onboarding@resend.dev`) **solo puede enviar al email
-   con el que se creó la cuenta**: crearla con `info@ircservice.es` y así
-   funciona sin tocar DNS. Para un remitente propio, verificar en Resend un
-   subdominio de un dominio cuyos DNS controlemos (p. ej.
-   `envios.reformasentorrejon.com`, en Nominalia) y poner `AVISO_REMITENTE`.
-   **Nunca sobre el dominio raíz** de ircservice.es: su correo vive allí.
-   La antigua función de Supabase `aviso-lead` se borró sin llegar a usarse.
+1. **Aviso por email de cada lead: hecho** (dic. 2026, probado). Lo envía
+   `api/_aviso.js` con Resend a `info@ircservice.es`, desde
+   `avisos@tjsocialmedia.es` (dominio de la agencia ya verificado en Resend;
+   la clave de API está restringida a ese dominio). Si falla, la solicitud se
+   guarda igual y queda `[aviso]` en los logs de Vercel. Opcional: terminar
+   de verificar `envios.reformasentorrejon.com` en Resend (sus DNS ya están
+   en Nominalia) y cambiar `AVISO_REMITENTE` para que el remitente sea de la
+   marca. **Nunca verificar sobre el dominio raíz** de ircservice.es: su
+   correo vive allí.
 2. **Datos del Registro Mercantil** en `src/lib/legal.ts`.
 3. **reformasentorrejon.com**: ya está en los DNS de **Nominalia** y apunta
    a Vercel (enseña la web nueva). Su `MX` es ahora `mail.nominalia.com`:
