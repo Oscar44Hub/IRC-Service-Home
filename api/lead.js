@@ -7,6 +7,8 @@
 //   TURNSTILE_SECRET_KEY  clave secreta del widget de Turnstile (Cloudflare)
 //   SUPABASE_SECRET_KEY   clave secreta de Supabase (sb_secret_...)
 //   SUPABASE_URL          URL del proyecto (si falta, se usa VITE_SUPABASE_URL)
+//   RESEND_API_KEY        (y opcionales AVISO_DESTINO, AVISO_REMITENTE) para el
+//                         aviso por email: ver api/_aviso.js
 //
 // El navegador ya no escribe en Supabase: la tabla solo admite inserciones
 // desde aquí (ver supabase/002-solo-servidor-inserta.sql). Así nadie puede
@@ -14,6 +16,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { enviarAviso } from "./_aviso.js";
 
 const MAX_BYTES = 16 * 1024;
 
@@ -107,20 +110,25 @@ export async function POST(request) {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 
-  const { error } = await supabase.from("leads").insert({
+  const lead = {
     nombre: datos.nombre,
     telefono: datos.telefono,
     email: vacioANull(datos.email),
     tipo_reforma: vacioANull(datos.tipo_reforma),
     superficie: vacioANull(datos.superficie),
     mensaje: vacioANull(datos.mensaje),
-  });
+  };
+
+  const { error } = await supabase.from("leads").insert(lead);
 
   if (error) {
     // El detalle se queda en los logs de Vercel; al navegador, un error genérico.
     console.error("[lead] Supabase rechazó la inserción:", error.message);
     return json({ error: "guardar" }, 500);
   }
+
+  // Aviso por email a IRC. Si falla, la solicitud ya está guardada.
+  await enviarAviso(lead);
 
   return json({ ok: true }, 201);
 }

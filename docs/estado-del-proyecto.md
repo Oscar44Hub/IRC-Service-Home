@@ -112,6 +112,7 @@ Vercel `api/lead.js`, que:
 3. Comprueba con Cloudflare el token del antispam **Turnstile**
    (`src/components/landing/Turnstile.tsx`, casi siempre invisible).
 4. Solo entonces inserta en la tabla `leads` con la clave secreta.
+5. Manda el aviso por email a `info@ircservice.es` (`api/_aviso.js`, Resend).
 
 Variables en Vercel (Production y Preview):
 
@@ -119,6 +120,9 @@ Variables en Vercel (Production y Preview):
 VITE_TURNSTILE_SITE_KEY   pública: clave del sitio del widget de Turnstile
 TURNSTILE_SECRET_KEY      SECRETA: clave secreta del widget de Turnstile
 SUPABASE_SECRET_KEY       SECRETA: sb_secret_... (o la service_role antigua)
+RESEND_API_KEY            SECRETA: aviso por email (opcional: sin ella no avisa)
+AVISO_DESTINO             opcional, por defecto info@ircservice.es
+AVISO_REMITENTE           opcional, por defecto onboarding@resend.dev
 VITE_SUPABASE_URL         https://djkohoaszrhbzvdgxpta.supabase.co
 ```
 
@@ -192,42 +196,17 @@ simplemente no se muestra.
 
 ## Resumen de lo pendiente
 
-1. **Aviso por email de cada lead — a medias.** Los leads se guardan, pero
-   nadie se entera de que han entrado: hay que entrar al panel a mirarlos.
-
-   El código ya está escrito y versionado en
-   `supabase/functions/aviso-lead/index.ts`. Falta montarlo:
-
-   - Cuenta en **Resend** (gratis: 3.000 emails/mes, 100/día) y clave de API.
-   - Desplegar la función desde el panel de Supabase, en Edge Functions →
-     Deploy a new function → Via Editor, pegando ese fichero. El editor del
-     panel no guarda historial: la copia buena es la del repo.
-   - Secretos de la función: `RESEND_API_KEY` y `AVISO_TOKEN` (una cadena
-     inventada, `openssl rand -hex 24`). Opcionalmente `AVISO_DESTINO` y
-     `AVISO_REMITENTE`.
-   - Database Webhook sobre `leads`, evento *Insert*, apuntando a la función,
-     con la cabecera `x-aviso-token` con el mismo token.
-
-   **Lo que lo frenó:** Resend exige un dominio verificado para enviar a
-   terceros; sin él solo deja mandar a la dirección con la que se registró la
-   cuenta. Y no había acceso al DNS de `reformasentorrejon.com`. Dos salidas:
-
-   - Verificar un subdominio de un dominio propio al que sí se tenga acceso
-     (`envios.tjsocialmedia.es`, en IONOS, o `envios.obrashub.es`, en
-     Nominalia) y avisar ya a `info@reformasentorrejon.com`. Que el remitente
-     sea el dominio de la agencia da igual: es una alerta interna, no un
-     correo al cliente final.
-   - O empezar avisando a la propia dirección de quien cree la cuenta, sin
-     tocar ningún DNS.
-
-   Pasar de una a otra es **cambiar dos secretos** en el panel: el
-   destinatario y el remitente salen de `AVISO_DESTINO` y `AVISO_REMITENTE`,
-   no del código.
-
-   Si algún día se verifica sobre `reformasentorrejon.com`, hacerlo **sobre un
-   subdominio**: el SPF del dominio raíz es `v=spf1
-   include:_spf.controldeservidor.com -all`, un rechazo duro, y su correo de
-   empresa vive en ese mismo hosting. Tocarlo puede dejarles sin correo.
+1. **Aviso por email de cada lead.** Lo envía `api/_aviso.js` (Resend),
+   llamado desde `api/lead.js` justo después de guardar la solicitud; si
+   falla, la solicitud se guarda igual. Falta crear la cuenta de **Resend** y
+   poner `RESEND_API_KEY` en Vercel. Sin dominio verificado en Resend, el
+   remitente de pruebas (`onboarding@resend.dev`) **solo puede enviar al email
+   con el que se creó la cuenta**: crearla con `info@ircservice.es` y así
+   funciona sin tocar DNS. Para un remitente propio, verificar en Resend un
+   subdominio de un dominio cuyos DNS controlemos (p. ej.
+   `envios.reformasentorrejon.com`, en Nominalia) y poner `AVISO_REMITENTE`.
+   **Nunca sobre el dominio raíz** de ircservice.es: su correo vive allí.
+   La antigua función de Supabase `aviso-lead` se borró sin llegar a usarse.
 2. **Datos del Registro Mercantil** en `src/lib/legal.ts`.
 3. **reformasentorrejon.com**: ya está en los DNS de **Nominalia** y apunta
    a Vercel (enseña la web nueva). Su `MX` es ahora `mail.nominalia.com`:
@@ -241,9 +220,9 @@ simplemente no se muestra.
    sustituyan `@` por `A 216.198.79.1` y `www` por
    `CNAME ba20e73b0c927fb0.vercel-dns-017.com`, sin tocar el correo. Cuando
    estén, refrescar en Vercel → Domains.
-5. **Antispam del formulario (Turnstile).** Código listo en la rama; falta
-   crear el widget en Cloudflare, poner las variables en Vercel, publicar,
-   probar el formulario y ejecutar `supabase/002-solo-servidor-inserta.sql`.
+5. **Antispam del formulario (Turnstile): hecho** (dic. 2026). Probado en
+   producción y ejecutado `supabase/002-solo-servidor-inserta.sql`: el
+   público ya no puede insertar en `leads` directamente.
 6. **Reseñas de Google (pendiente de consultar con el cliente).** El código
    está publicado; falta crear la clave de Places API (New) en Google Cloud,
    con facturación y alerta de presupuesto, y añadir `GOOGLE_PLACES_API_KEY`
