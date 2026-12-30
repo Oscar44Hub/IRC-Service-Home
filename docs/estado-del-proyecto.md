@@ -207,9 +207,9 @@ simplemente no se muestra.
    correo vive allí.
 2. **Datos del Registro Mercantil** en `src/lib/legal.ts`.
 3. **reformasentorrejon.com**: ya está en los DNS de **Nominalia** y apunta
-   a Vercel (enseña la web nueva). Su `MX` es ahora `mail.nominalia.com`:
-   comprobar que `info@reformasentorrejon.com` existe como cuenta en
-   Nominalia, o el correo que llegue a esa dirección se pierde. Cuando
+   a Vercel (enseña la web nueva). Su `MX` es ahora `mail.nominalia.com`, y
+   `info@reformasentorrejon.com` es un **alias** en Nominalia que reenvía a
+   `info@ircservice.es` (creado dic. 2026; no hay buzón propio). Cuando
    ircservice.es funcione, poner sus dos dominios en Vercel a redirigir a
    `www.ircservice.es` (no antes).
 4. **ircservice.es en la web (pendiente de Dominio Absoluto).** Hoy `@` y
