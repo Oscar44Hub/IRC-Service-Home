@@ -105,6 +105,10 @@ export default function Privacidad() {
             <td>Base de datos donde se almacenan las solicitudes recibidas por el formulario.</td>
           </tr>
           <tr>
+            <td>Cloudflare</td>
+            <td>Protección antispam del formulario (Turnstile). Recibe tu dirección IP y datos técnicos del navegador para comprobar que no eres un programa automático.</td>
+          </tr>
+          <tr>
             <td>{LEGAL.hosting.nombre}</td>
             <td>Alojamiento del sitio web ({LEGAL.hosting.ubicacion}).</td>
           </tr>

@@ -101,42 +101,48 @@ consulta unas pocas veces al día, no una vez por visita.
 - `netlify/functions/reviews.js` se borró: la web no está en Netlify y nunca
   llegó a ejecutarse.
 
-## El formulario de contacto y Supabase
+## El formulario de contacto, el antispam y Supabase
 
-El formulario inserta en la tabla `leads` de **Supabase**
-(`src/components/landing/ContactForm.tsx`). El cliente se configura en
-`src/integrations/supabase/client.ts` a partir de dos variables de entorno,
-dadas de alta en Vercel para Production y Preview:
+Desde diciembre de 2026 el navegador **no escribe en Supabase**. El formulario
+(`src/components/landing/ContactForm.tsx`) envía los datos a la función de
+Vercel `api/lead.js`, que:
+
+1. Valida los campos (mismas reglas que el formulario).
+2. Descarta en silencio a los bots que rellenan el campo trampa `website`.
+3. Comprueba con Cloudflare el token del antispam **Turnstile**
+   (`src/components/landing/Turnstile.tsx`, casi siempre invisible).
+4. Solo entonces inserta en la tabla `leads` con la clave secreta.
+
+Variables en Vercel (Production y Preview):
 
 ```
-VITE_SUPABASE_URL              https://djkohoaszrhbzvdgxpta.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY  sb_publishable_...
+VITE_TURNSTILE_SITE_KEY   pública: clave del sitio del widget de Turnstile
+TURNSTILE_SECRET_KEY      SECRETA: clave secreta del widget de Turnstile
+SUPABASE_SECRET_KEY       SECRETA: sb_secret_... (o la service_role antigua)
+VITE_SUPABASE_URL         https://djkohoaszrhbzvdgxpta.supabase.co
 ```
 
-El proyecto de Supabase se creó el 19-09-2026; antes no existía, y por eso el
-formulario nunca había llegado a funcionar. El esquema de la tabla y su
-política de RLS están en `supabase/001-tabla-leads.sql`.
+`VITE_SUPABASE_PUBLISHABLE_KEY` ya no se usa. Las dos secretas **nunca** con
+prefijo `VITE_`: Vite metería su valor en el JavaScript público.
 
-Las dos variables son **Config**, no *Secret*, y así debe ser: el prefijo
-`VITE_` las incrusta en el JavaScript que descarga cualquier visitante, o sea
-que no pueden ser secretas. No pasa nada, porque **la seguridad la da la RLS,
-no ocultar la clave**: con la publishable solo se puede insertar un lead, no
-leer los de nadie. La `service_role` no debe aparecer jamás por aquí.
+El widget de Turnstile tiene que tener dados de alta los dominios
+`ircservice.es`, `www.ircservice.es`, `reformasentorrejon.com`,
+`www.reformasentorrejon.com` e `irc-service-home.vercel.app`; si no, en ellos
+no genera token y el formulario no envía.
 
-### Tres trampas que ya costaron un rato
+Esquema y RLS: `supabase/001-tabla-leads.sql`. Una vez comprobado que el
+formulario nuevo funciona en producción, ejecutar
+`supabase/002-solo-servidor-inserta.sql`: quita el permiso del público para
+insertar, para que nadie pueda saltarse el antispam llamando a Supabase
+directamente. **No ejecutarlo antes**, o la web antigua deja de guardar
+solicitudes.
 
-- **Vite incrusta las variables al construir**, no al cargar la página.
-  Guardarlas en Vercel no cambia nada por sí solo: hay que **redesplegar**.
-- **En el campo *Value* va solo el valor.** Pegar la línea entera del `.env`
-  deja el valor como `VITE_SUPABASE_URL=https://...`, que no es una URL válida.
-- **El nombre tiene que ser exacto.** Un `PUBLICSHABLE` en vez de
-  `PUBLISHABLE` y el código no la encuentra: cae al valor de reserva sin decir
-  nada.
+Si falta alguna variable, `api/lead.js` responde 503 y lo dice en los logs de
+Vercel; el formulario avisa al visitante y le da el teléfono. El teléfono y el
+WhatsApp son enlaces directos y funcionan siempre.
 
-Ninguna de las tres puede ya tumbar el sitio: si la configuración no sirve,
-`supabase` vale `null`, la consola explica qué falla y **solo se pierde el
-formulario**. El teléfono y el WhatsApp son enlaces directos y funcionan
-siempre.
+**Vite incrusta las variables `VITE_` al construir**, no al cargar la página:
+después de añadirlas o cambiarlas en Vercel hay que **redesplegar**.
 
 ## Cómo levantarlo en local
 
@@ -223,24 +229,31 @@ simplemente no se muestra.
    include:_spf.controldeservidor.com -all`, un rechazo duro, y su correo de
    empresa vive en ese mismo hosting. Tocarlo puede dejarles sin correo.
 2. **Datos del Registro Mercantil** en `src/lib/legal.ts`.
-3. **reformasentorrejon.com**: traslado a Nominalia pedido (dic. 2026), sin
-   respuesta de Dominio Absoluto. Falta el código de autorización (EPP). Al
-   trasladarlo, copiar antes su zona DNS para no cortar su correo. Después,
-   redirigir sus dos dominios en Vercel a `www.ircservice.es`.
-4. **ircservice.es en la web (pendiente de Dominio Absoluto).** Pedirles que
-   añadan en la zona DNS (Gandi) `A @ 216.198.79.1` y
-   `CNAME www ba20e73b0c927fb0.vercel-dns-017.com`, sin tocar el correo.
-   Cuando estén, refrescar en Vercel → Domains.
-5. **Reseñas de Google (pendiente de consultar con el cliente).** El código
+3. **reformasentorrejon.com**: ya está en los DNS de **Nominalia** y apunta
+   a Vercel (enseña la web nueva). Su `MX` es ahora `mail.nominalia.com`:
+   comprobar que `info@reformasentorrejon.com` existe como cuenta en
+   Nominalia, o el correo que llegue a esa dirección se pierde. Cuando
+   ircservice.es funcione, poner sus dos dominios en Vercel a redirigir a
+   `www.ircservice.es` (no antes).
+4. **ircservice.es en la web (pendiente de Dominio Absoluto).** Hoy `@` y
+   `www` apuntan a `185.186.170.113` (`serv334.controldeservidor.com`, su
+   servidor), que redirige a reformasentorrejon.com. Pedirles que en Gandi
+   sustituyan `@` por `A 216.198.79.1` y `www` por
+   `CNAME ba20e73b0c927fb0.vercel-dns-017.com`, sin tocar el correo. Cuando
+   estén, refrescar en Vercel → Domains.
+5. **Antispam del formulario (Turnstile).** Código listo en la rama; falta
+   crear el widget en Cloudflare, poner las variables en Vercel, publicar,
+   probar el formulario y ejecutar `supabase/002-solo-servidor-inserta.sql`.
+6. **Reseñas de Google (pendiente de consultar con el cliente).** El código
    está publicado; falta crear la clave de Places API (New) en Google Cloud,
    con facturación y alerta de presupuesto, y añadir `GOOGLE_PLACES_API_KEY`
    en Vercel. Verificar el Place ID `ChIJ-wu9DTBgNw0RzLNzb_-yD-g`. Ver la
    sección «Las reseñas de Google».
-6. **Mudanza del correo @ircservice.es a Nominalia** (opcional). Delicada: es
+7. **Mudanza del correo @ircservice.es a Nominalia** (opcional). Delicada: es
    el correo de trabajo. Preparar antes las cuentas, contraseñas e IMAP/POP;
    no dar de baja Dominio Absoluto hasta semanas después. Mejor en festivo
    preparado (Navidad), no con prisas.
-7. **Avisos de `npm audit`** (5 altos, 2 moderados, ya existían). La mayoría
+8. **Avisos de `npm audit`** (5 altos, 2 moderados, ya existían). La mayoría
    son de herramientas de compilación. `npm audit fix` sube TypeScript a la
    v6 y rompe el build: hacerlo con calma.
 

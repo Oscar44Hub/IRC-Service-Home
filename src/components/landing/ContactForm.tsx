@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Phone, MessageCircle, Mail, MapPin, Clock, Check, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { Turnstile, type TurnstileHandle } from "@/components/landing/Turnstile";
 import { toast } from "sonner";
 import { PHONE, PHONE_TEL, WHATSAPP_URL, EMAIL, ADDRESS, ADDRESS_CITY } from "@/lib/contact";
 
@@ -15,12 +15,16 @@ const schema = z.object({
   superficie: z.string().max(30).optional(),
   mensaje: z.string().max(2000).optional(),
   consent: z.literal(true, { errorMap: () => ({ message: "Debes aceptar la política de privacidad" }) }),
+  // Campo trampa para bots: invisible, debe llegar vacío.
+  website: z.string().max(200).optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
   const {
     register,
     handleSubmit,
@@ -32,22 +36,28 @@ export default function ContactForm() {
   });
 
   const onSubmit = async (values: FormValues) => {
-    if (!supabase) {
-      toast.error("No se pudo enviar tu solicitud. Inténtalo de nuevo o llámanos.");
+    if (!token) {
+      toast.error("Estamos comprobando que no eres un robot. Espera un momento y vuelve a pulsar Enviar.");
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).from("leads").insert({
-      nombre: values.nombre,
-      telefono: values.telefono,
-      email: values.email || null,
-      tipo_reforma: values.tipo_reforma || null,
-      superficie: values.superficie || null,
-      mensaje: values.mensaje || null,
-    });
-    if (error) {
-      toast.error("No se pudo enviar tu solicitud. Inténtalo de nuevo o llámanos.");
+    let ok = false;
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, token }),
+      });
+      ok = res.ok;
+    } catch {
+      ok = false;
+    }
+
+    // Cada token de Turnstile sirve una sola vez: se pide otro pase lo que pase.
+    turnstile.current?.reset();
+
+    if (!ok) {
+      toast.error(`No se pudo enviar tu solicitud. Inténtalo de nuevo o llámanos al ${PHONE}.`);
       return;
     }
     setSent(true);
@@ -125,7 +135,7 @@ export default function ContactForm() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              <form onSubmit={handleSubmit(onSubmit)} className="relative space-y-5">
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Field label="Nombre" error={errors.nombre?.message}>
                     <input
@@ -193,6 +203,15 @@ export default function ContactForm() {
                   </span>
                 </label>
                 {errors.consent && <p className="text-xs text-destructive">{errors.consent.message}</p>}
+
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label>
+                    No rellenes este campo
+                    <input type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+                  </label>
+                </div>
+
+                <Turnstile ref={turnstile} onToken={setToken} />
 
                 <button
                   type="submit"

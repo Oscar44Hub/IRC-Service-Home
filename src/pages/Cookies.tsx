@@ -24,37 +24,16 @@ export default function Cookies() {
         seguimiento de usuarios.
       </p>
       <p>
-        El único almacenamiento que puede crearse es estrictamente técnico y necesario para que
-        la web funcione:
-      </p>
-      <table>
-        <thead>
-          <tr><th>Nombre</th><th>Tipo</th><th>Finalidad y duración</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>sb-…-auth-token</td>
-            <td>Almacenamiento local · propia</td>
-            <td>
-              La generaría la librería de base de datos (Supabase) para mantener una sesión
-              iniciada. Como esta web no tiene área privada ni registro de usuarios, en la
-              práctica no llega a crearse durante una visita normal. Persistente hasta que se
-              borran los datos del navegador.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p>
-        Al tratarse de almacenamiento técnico imprescindible, está exento del deber de
-        consentimiento previo conforme al artículo 22.2 de la LSSI-CE y a la Guía sobre el uso de
-        cookies de la Agencia Española de Protección de Datos. Por eso{" "}
-        <strong>esta web no muestra banner de cookies</strong>: no habría nada que consentir.
+        Tampoco guarda nada en el almacenamiento local de tu navegador. Por eso{" "}
+        <strong>esta web no muestra banner de cookies</strong>: no habría nada que consentir
+        (artículo 22.2 de la LSSI-CE y Guía sobre el uso de cookies de la Agencia Española de
+        Protección de Datos).
       </p>
 
       <h2>3. Servicios de terceros que se cargan en la página</h2>
       <p>
-        Aunque no instalan cookies, algunos recursos se solicitan a servidores de terceros, lo
-        que implica que estos reciben tu dirección IP y datos básicos de tu navegador:
+        Algunos recursos se solicitan a servidores de terceros, lo que implica que estos reciben
+        tu dirección IP y datos básicos de tu navegador:
       </p>
       <ul>
         <li>
@@ -62,6 +41,17 @@ export default function Cookies() {
           de Google (<span className="whitespace-nowrap">fonts.googleapis.com</span> y{" "}
           <span className="whitespace-nowrap">fonts.gstatic.com</span>). Google no instala
           cookies al servir estos archivos, pero sí registra la petición.
+        </li>
+        <li>
+          <strong>Cloudflare Turnstile</strong> — protege el formulario de presupuesto contra
+          envíos automáticos. Se carga desde{" "}
+          <span className="whitespace-nowrap">challenges.cloudflare.com</span> y analiza datos
+          técnicos del navegador para distinguir personas de programas. Según Cloudflare, no
+          instala cookies de seguimiento ni se usa con fines publicitarios.
+        </li>
+        <li>
+          <strong>Google (reseñas)</strong> — las fotos de perfil de quienes han dejado reseñas
+          en Google se cargan desde los servidores de Google.
         </li>
         <li>
           <strong>WhatsApp</strong> — los botones de WhatsApp son enlaces normales. Solo se
